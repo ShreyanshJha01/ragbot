@@ -259,19 +259,6 @@ data/                             # gitignored runtime data (app.db, uploads/, c
 - **Change models:** edit `.env` only (`EMBEDDING_MODEL`, `RERANKER_MODEL`, `OPENROUTER_MAIN_MODEL`, `OPENROUTER_UTILITY_MODEL`).
 - **Swap vector store:** update `app/rag/core/vectorstore.py` (e.g., Postgres + pgvector).
 
----
-
-## Roadmap
-
-- [ ] DeepEval evaluation harness (faithfulness, answer relevancy, contextual precision/recall)
-- [ ] Conversation memory
-- [ ] Per-source selection / metadata filtering
-- [ ] Hybrid retrieval (keyword + vector)
-- [ ] Background ingestion worker / job queue
-- [ ] Query routing across multiple retrievable stores
-- [ ] HyDE query transform
-- [ ] OCR, table, and image extraction
-- [ ] Postgres + pgvector option, Docker deployment
 
 ---
 
