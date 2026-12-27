@@ -1,0 +1,33 @@
+# Environment / secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Runtime data (SQLite DB, uploads, Chroma vector store)
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Tooling / test caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+evals/results/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+PROJECT_EXPLANATION.md
+README.md

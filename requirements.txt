@@ -1,0 +1,25 @@
+# Web
+fastapi>=0.115
+uvicorn[standard]>=0.30
+jinja2>=3.1
+python-multipart>=0.0.9
+pydantic-settings>=2.4
+python-dotenv>=1.0
+httpx>=0.27
+
+# Document loading
+pypdf>=4.3
+python-docx>=1.1
+
+# RAG / LangChain
+langchain-core>=0.3
+langchain-text-splitters>=0.3
+langchain-openai>=0.3
+langchain-huggingface>=0.1
+langchain-chroma>=0.2
+sentence-transformers>=5.0
+chromadb>=0.5
+
+# Note: sentence-transformers pulls in torch. On Linux, if pip tries to download
+# CUDA wheels, install the CPU wheel first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
