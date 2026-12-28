@@ -24,6 +24,7 @@ Upload PDF, DOCX, TXT, or Markdown files and ask questions in plain language. An
 - **Query expansion** — a descriptive rewrite and a step-back question improve recall before retrieval.
 - **Guardrails** — deterministic input and output checks for prompt injection, PII, unsafe content, answer length, and citation validity, with one automatic regeneration attempt.
 - **Live pipeline trace** — each stage streams to the browser over Server-Sent Events, showing rewrite/step-back output, retrieval counts, rerank results, and guardrail status.
+- **Built-in evaluation** — a small DeepEval GEval suite judges grounded answers with a custom OpenRouter judge, prints result tables to the terminal, and saves a report for the Streamlit dashboard.
 - **Multi-document search** — chunks from all uploaded sources share one vector collection and are ranked together.
 - **Simple configuration** — models, chunking, retrieval limits, and limits are configured via `.env`.
 - **Single-file frontend** — Jinja2 + Tailwind CDN + vanilla JS; no build step.
@@ -105,6 +106,7 @@ For a deep dive into every file and control flow, see [`PROJECT_EXPLANATION.md`]
 | LLM | OpenRouter (configurable main + utility models) |
 | Metadata store | SQLite |
 | Documents | pypdf, python-docx, UTF-8 text |
+| Evaluation | DeepEval GEval, custom OpenRouter judge |
 
 ---
 
@@ -132,6 +134,8 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu
 
 # 4. Install dependencies
 pip install -r requirements.txt
+# Optional: install evaluation-only dependencies
+# pip install -r evaluation/requirements.txt
 
 # 5. Configure environment
 cp .env.example .env
@@ -214,6 +218,25 @@ data: {"answer":"...","citations":[{"index":1,"doc_id":"...","filename":"notes.p
 
 ---
 
+## Evaluation
+
+A small DeepEval evaluation lives in `evaluation/`. It reads question/expected-answer pairs from `golden_dataset.txt`, asks the main OpenRouter model to answer each question using `source_text.txt` as context, and judges the answers with a custom OpenRouter judge. DeepEval's `evaluate()` runs all nine GEval metrics for a question together and prints the result tables to the terminal: faithfulness, groundedness, answer relevancy, answer correctness, contextual precision, contextual recall, contextual relevancy, toxicity, and bias. Each run also saves a JSON report to `evaluation/reports/latest.json`.
+
+```bash
+# Optional dependencies
+pip install -r evaluation/requirements.txt
+
+# Run all cases and metrics (also saves evaluation/reports/latest.json)
+python -m evaluation.evaluator
+
+# Open the dashboard for the latest saved report
+streamlit run evaluation/dashboard.py
+```
+
+Judge defaults to `OPENROUTER_MAIN_MODEL`; set `EVAL_JUDGE_MODEL` to override it. Evaluation does not touch the app database or vector store.
+
+---
+
 ## Project Structure
 
 ```text
@@ -247,7 +270,17 @@ app/
 │       └── guards/               # input/output guards + checks
 └── templates/
     └── index.html                # single-file frontend
+evaluation/
+├── judge.py                      # custom OpenRouter DeepEval judge
+├── metrics.py                    # all GEval metric definitions
+├── evaluator.py                  # answers golden questions, calls evaluate(), saves report
+├── dashboard.py                  # Streamlit dashboard for the latest report
+├── golden_dataset.txt            # evaluation questions + expected answers
+├── source_text.txt / sample_qa.txt
+├── reports/                      # gitignored latest evaluation report
+└── requirements.txt
 data/                             # gitignored runtime data (app.db, uploads/, chroma/)
+.deepeval/                        # gitignored DeepEval run cache
 ```
 
 ---
@@ -258,6 +291,7 @@ data/                             # gitignored runtime data (app.db, uploads/, c
 - **Add a query transform:** subclass `QueryTransform` in `app/rag/query/transforms/`, add prompts in `prompts.py`, and wire it in `query/pipeline.py`.
 - **Change models:** edit `.env` only (`EMBEDDING_MODEL`, `RERANKER_MODEL`, `OPENROUTER_MAIN_MODEL`, `OPENROUTER_UTILITY_MODEL`).
 - **Swap vector store:** update `app/rag/core/vectorstore.py` (e.g., Postgres + pgvector).
+- **Extend evaluation:** add cases to `evaluation/golden_dataset.txt` or add GEval metric specs in `evaluation/metrics.py`.
 
 
 ---

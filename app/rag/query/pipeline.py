@@ -1,4 +1,5 @@
-"""Query pipeline orchestrator.
+"""
+Query pipeline orchestrator.
 
 Only wires stages together and emits progress events; each stage's logic lives
 in its own module so pieces can be swapped independently.
@@ -8,7 +9,7 @@ Order:
   -> generate -> output guard (with one regeneration attempt on failure)
 """
 
-from typing import Iterator
+from typing import Any, Iterator
 
 from ...config import get_settings
 from ..core.llm_openrouter import is_llm_configured
@@ -35,9 +36,15 @@ def _preview(text: str, limit: int = 140) -> str:
     return collapsed if len(collapsed) <= limit else collapsed[: limit - 1] + "…"
 
 
-def stream_query(raw_query: str) -> Iterator[PipelineEvent]:
+def stream_query(
+    raw_query: str,
+    *,
+    trace: dict[str, Any] | None = None,
+) -> Iterator[PipelineEvent]:
     settings = get_settings()
     state = QueryState(raw_query=(raw_query or "").strip())
+    if trace is not None:
+        trace["state"] = state
 
     # 1. Input guardrail
     input_guard = InputGuard()

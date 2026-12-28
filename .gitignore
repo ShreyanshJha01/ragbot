@@ -19,7 +19,8 @@ venv/
 .ruff_cache/
 .coverage
 htmlcov/
-evals/results/
+.deepeval/
+evaluation/reports/
 
 # OS / editors
 .DS_Store
@@ -28,6 +29,8 @@ evals/results/
 
 # Logs
 *.log
-
+githubReadme.md
 PROJECT_EXPLANATION.md
 README.md
+package.json
+package-lock.json

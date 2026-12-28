@@ -1,0 +1,4 @@
+# Evaluation-only dependency. Install alongside the app requirements:
+#   pip install -r requirements.txt -r evaluation/requirements.txt
+deepeval>=4.0,<5
+streamlit>=1.40
